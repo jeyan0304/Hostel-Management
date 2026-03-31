@@ -2,7 +2,13 @@
 #include <ctime>
 #include<string>
 using namespace std;
-class Hostel{
+
+class Role{
+public:
+    virtual void showRole()=0;
+    virtual ~Role(){}
+};
+class Hostel:public Role{
 protected:
     int rollno,year,room,ch;
     string name,department,password,currentTime,stud_complain;
@@ -16,9 +22,10 @@ public:
         grdno  = 0;
         name = "";
         password = "";
-        department = "";
+        department = "CSE";
         stud_complain = "NO COMPLAIN RECORDED" ;
     }
+
     void student(string n, string d, string pwd,int r,int y, int roomno, long long phno, long long pno, long long gno){
         name = n;
         department= d;
@@ -59,19 +66,22 @@ public:
         cin>>r;
         cout<<"Enter Password: ";
         cin>>pwd;
-
         if(rollno == 0){
     cout<<"No account found! Please create account first.\n";
     return;
-}
+        }
         if(r == rollno && pwd == password){
-        cout<<"Login Successful!\n";
-        Dashboard();
+                cout<<"Login Successful!\n";
+                Hostel::showRole();
+                Dashboard();
     }
     else {
         cout<<"Invalid Credentials!\n";
     }
 }
+    void showRole() override{
+        cout<<"\n***Welcome, Student ! ***\n";
+    }
     void Dashboard(){
         do{cout<<"\n\n------------DashBoard------------\n1) CheckIn/Out\n2) Laundry Booking\n3) Visitor Management\n4) Non-Veg Booking\n5) Complain\n6) Exit\nSelect an Option :";
         cin>>ch;
@@ -183,6 +193,7 @@ public:
         cout<<"\n--------Session Ended--------\n";
     }
 };
+// ---------------------------------------------Admin---------------------------------------------
 class Admin{
     protected:
     int wid;
@@ -190,7 +201,7 @@ class Admin{
 public:
     Admin(){
         wid = 2026;
-        wpwd = "NEC";
+        wpwd = "KEY";
     }
     bool adminLogin(){
         int wardenid;
@@ -209,14 +220,18 @@ public:
         }
     }
 };
+// ---------------------------------------------Warden ---------------------------------------------
 class warden : public Hostel, public Admin{
 public:
     void wlogin() {
         if (adminLogin()) {
-            adminDashboard();
-        }
-    }
+                adminDashboard();
+           }
+       }
 
+     void showRole() override {
+        cout << "\n*** Welcome, Admin ***\n";
+    }
     void adminDashboard(){
         int adminChoice;
         do{
@@ -252,6 +267,7 @@ public:
 };
 int main(){
     class warden w;
+    Role* role=&w;
     int ch;
     cout<<"\n------------Hostel Management------------\n\n";
     do{
@@ -261,7 +277,11 @@ int main(){
     switch(ch){
         case 1: w.login(); break;
         case 2: w.Acc(); break;
-        case 3: w.wlogin(); break;
+        case 3: if(w.adminLogin())
+               {
+                role->showRole();
+                w.adminDashboard();
+               }break;
     }
 }while(ch!=4);
 return 0;
