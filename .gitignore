@@ -1,0 +1,15 @@
+# Code::Blocks generated files
+*.o
+*.exe
+*.depend
+*.layout
+*.cbp
+
+# Build folders
+bin/
+obj/
+
+# Other common C++ files to ignore
+*.dll
+*.a
+*.lib
