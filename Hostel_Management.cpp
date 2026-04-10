@@ -32,6 +32,7 @@ public:
         password  = pwd;
         rollno = r;
         year  = y;
+        phone = phno;
         prtno = pno;
         grdno = gno;
         room = roomno;
