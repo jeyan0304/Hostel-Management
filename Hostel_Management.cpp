@@ -1,27 +1,23 @@
-#include<iostream>
+#include <iostream>
 #include <ctime>
-#include<string>
+#include <string>
+#include <fstream>
 using namespace std;
 
-class Role{
-public:
-    virtual void showRole()=0;
-    virtual ~Role(){}
-};
-class Hostel:public Role{
+class Hostel{
 protected:
     int rollno,year,room,ch;
     string name,department,password,currentTime,stud_complain;
     long long phone, prtno, grdno;
 public:
     Hostel() {
-        rollno = 0;
+        rollno = 23;
         year   = 0;
         phone  = 0;
         prtno  = 0;
         grdno  = 0;
-        name = "";
-        password = "";
+        name = "Stud";
+        password = "Nec";
         department = "CSE";
         stud_complain = "NO COMPLAIN RECORDED" ;
     }
@@ -32,10 +28,50 @@ public:
         password  = pwd;
         rollno = r;
         year  = y;
+        phone = phno;
         prtno = pno;
         grdno = gno;
         room = roomno;
     }
+
+  // ---- FILE HANDLING: Save student details to file ----
+    void saveToFile(){
+        ofstream fout("student_data.txt",ios::app);
+        if(!fout){
+            cout<<"Error: Could not open file to save data.\n";
+            return;
+        }
+        fout << rollno    << "\n"
+                << year      << "\n"
+                << room      << "\n"
+                << phone     << "\n"
+                << prtno     << "\n"
+                << grdno     << "\n"
+                << name      << "\n"
+                << department<< "\n"
+                << password  << "\n"
+                << stud_complain << "\n\n";
+        fout.close();
+        cout<<"Data saved to file successfully!\n";
+    }
+
+
+// ---- FILE HANDLING: Load student details from file ----
+    void loadFromFile(){
+        ifstream fin("student_data.txt");
+        if(!fin){
+            return;
+        }
+        fin >> rollno >> year >> room >> phone >> prtno >> grdno;
+        fin.ignore();
+        getline(fin, name);
+        getline(fin, department);
+        getline(fin, password);
+        getline(fin, stud_complain);
+        fin.close();
+    }
+
+
     void Acc(){
         cout<<"Enter Name :";
         getline(cin,name);
@@ -58,30 +94,44 @@ public:
         cout<<"\nCreate Password   : ";
         cin>>password;
         cout<<"\nAccount Created Successfully!\n";
+        saveToFile();
     }
+//------------------------------------login------------------------------------------------
         void login(){
-        int r;
-        string pwd;
-        cout<<"Enter RollNo: ";
-        cin>>r;
-        cout<<"Enter Password: ";
-        cin>>pwd;
-        if(rollno == 0){
-    cout<<"No account found! Please create account first.\n";
-    return;
+        try {
+            int r;
+            string pwd;
+            cout<<"Enter RollNo: ";
+            if(!(cin >> r)){
+                cin.clear();
+                cin.ignore(1000, '\n');
+                throw invalid_argument("Invalid input! RollNo must be a number.");
+            }
+            cout<<"Enter Password: ";
+            cin >> pwd;
+
+            if(rollno == 0){
+                throw runtime_error("No account found! Please create account first.");
+            }
+            if(r != rollno || pwd != password){
+                throw runtime_error("Invalid Credentials!");
+            }
+
+            cout<<"Login Successful!\n";
+            cout << "\n*** Welcome, Student! ***\n";
+            Dashboard();
         }
-        if(r == rollno && pwd == password){
-                cout<<"Login Successful!\n";
-                Hostel::showRole();
-                Dashboard();
+        catch(const invalid_argument& e){
+            cout<<"Input Error: " << e.what() << "\n";
+        }
+        catch(const runtime_error& e){
+            cout<<"Login Error: " << e.what() << "\n";
+        }
+        catch(...){
+            cout<<"An unexpected error occurred during login.\n";
+        }
     }
-    else {
-        cout<<"Invalid Credentials!\n";
-    }
-}
-    void showRole() override{
-        cout<<"\n***Welcome, Student ! ***\n";
-    }
+
     void Dashboard(){
         do{cout<<"\n\n------------DashBoard------------\n1) CheckIn/Out\n2) Laundry Booking\n3) Visitor Management\n4) Non-Veg Booking\n5) Complain\n6) Exit\nSelect an Option :";
         cin>>ch;
@@ -183,6 +233,7 @@ public:
         cout<<"\nREPORT YOUR PROBLEM HERE : ";
         getline(cin, stud_complain);
         cout<<"Complaint recorded! ";
+
     }
     void showtime(){
           time_t timestamp;
@@ -229,9 +280,6 @@ public:
            }
        }
 
-     void showRole() override {
-        cout << "\n*** Welcome, Admin ***\n";
-    }
     void adminDashboard(){
         int adminChoice;
         do{
@@ -267,7 +315,7 @@ public:
 };
 int main(){
     class warden w;
-    Role* role=&w;
+    w.loadFromFile();
     int ch;
     cout<<"\n------------Hostel Management------------\n\n";
     do{
@@ -279,7 +327,7 @@ int main(){
         case 2: w.Acc(); break;
         case 3: if(w.adminLogin())
                {
-                role->showRole();
+                cout << "\n*** Welcome, Admin ***\n";
                 w.adminDashboard();
                }break;
     }
