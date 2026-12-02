@@ -34,7 +34,7 @@ The application uses C++ classes, inheritance, file handling, and exception hand
 | OOP | Code organization and class-based design |
 | File Handling | Saving and retrieving student information |
 | Exception Handling | Handling invalid inputs and login errors |
-| VS Code | Development environment |
+| Code::Blocks | Development environment |
 
 ## 🧠 OOP Concepts Implemented
 
